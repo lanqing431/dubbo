@@ -1,0 +1,29 @@
+name: Validate Dubbo Triple trailers
+
+on:
+  push:
+    branches: ['validate/dubbo-16608']
+
+permissions:
+  contents: read
+
+jobs:
+  triple:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: '7b5a5c01dde73a9439f593fae3b6b9c92a4341c6'
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: zulu
+          cache: maven
+      - name: Verify Triple and its reactor dependencies
+        run: >-
+          ./mvnw --batch-mode --no-transfer-progress clean verify -Pjacoco
+          -pl dubbo-rpc/dubbo-rpc-triple -am
+          -DskipTests=false -DskipIntegrationTests=false
+          -Dcheckstyle.skip=false -Dcheckstyle_unix.skip=false -Drat.skip=false
+          -Dmaven.javadoc.skip=true
